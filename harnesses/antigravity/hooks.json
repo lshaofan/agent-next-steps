@@ -1,0 +1,23 @@
+{
+  "next-steps-lifecycle": {
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "python3 ./hooks/lifecycle.py",
+        "timeout": 5
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": ".*mcp.*|.*suggest_next_steps.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ./hooks/lifecycle.py",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

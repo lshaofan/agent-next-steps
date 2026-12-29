@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "next-steps": {
+      "command": "python3",
+      "args": ["${PLUGIN_ROOT}/bin/server.py", "--data-dir=${PLUGIN_DATA}"],
+      "tools": {
+        "suggest_next_steps": {
+          "eager": true
+        }
+      }
+    }
+  }
+}

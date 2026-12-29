@@ -1,0 +1,20 @@
+{
+  "name": "next-steps",
+  "displayName": "Next Steps",
+  "description": "Render 1–2 clickable follow-up prompt cards at the bottom of replies. Zero extra API cost, auto-dismisses once used or superseded.",
+  "version": "1.1.0",
+  "author": {
+    "name": "lshaofan",
+    "url": "https://github.com/lshaofan"
+  },
+  "homepage": "https://github.com/lshaofan/agent-next-steps",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lshaofan/agent-next-steps"
+  },
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Show two sample next-step cards so I can test one-click send",
+    "Summarize our current progress and suggest the next steps"
+  ]
+}

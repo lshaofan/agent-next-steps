@@ -1,0 +1,18 @@
+# Dependencies & build artifacts
+node_modules/
+bun.lock
+package-lock.json
+ui/src/bundle.js
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Local runtime state
+state.json
+state.lock
+*.tmp
+
+# OS
+.DS_Store
+Thumbs.db

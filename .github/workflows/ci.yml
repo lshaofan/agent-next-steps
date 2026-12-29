@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Validate JSON manifests
+        run: |
+          python3 -c "
+          import json, pathlib
+          for f in [
+              'harnesses/antigravity/plugin.json',
+              'harnesses/antigravity/mcp_config.json',
+              'harnesses/antigravity/hooks.json',
+              'harnesses/antigravity/ui/src/package.json',
+          ]:
+              json.loads(pathlib.Path(f).read_text(encoding='utf-8'))
+              print('Valid JSON:', f)
+          "
+
+      - name: Run Antigravity harness tests
+        run: python3 tests/test_antigravity.py
+
+      - name: Verify install.sh (copy & symlink modes)
+        run: |
+          TMP_DIR=$(mktemp -d)
+          ANTIGRAVITY_PLUGINS_DIR="$TMP_DIR" ./install.sh antigravity
+          test -f "$TMP_DIR/next-steps/plugin.json"
+          test -f "$TMP_DIR/next-steps/ui/app.html"
+          ANTIGRAVITY_PLUGINS_DIR="$TMP_DIR" ./install.sh antigravity --link --force
+          test -L "$TMP_DIR/next-steps"
+          rm -rf "$TMP_DIR"
