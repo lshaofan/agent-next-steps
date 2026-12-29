@@ -1,6 +1,6 @@
 # Contributing to Agent Next Steps
 
-Contributions are welcome — especially new harness adapters (e.g. **OpenAI Codex**, **Claude Code**, **OpenCode**) and UI/UX refinements.
+Contributions are welcome — especially new harness adapters (e.g. **Claude Code**, **OpenCode**) and UI/UX refinements.
 
 ## Adding a New Harness
 
@@ -12,15 +12,18 @@ Contributions are welcome — especially new harness adapters (e.g. **OpenAI Cod
    - **Minimal runtime dependencies**: prefer standard library runtimes and pre-built UI bundles so users can install in one command.
 3. Add installation support in `install.sh`, end-to-end tests under `tests/test_<harness>.py`, and update both `README.md` and `README.zh-CN.md`.
 
-## Local Development (Antigravity Harness)
+## Local Development
 
 Run the end-to-end test suite:
 
 ```bash
 python3 tests/test_antigravity.py
+python3 tests/test_codex.py
 ```
 
-Rebuild `harnesses/antigravity/ui/app.html` after editing `ui/src/main.ts` or styles in `ui/build.py`:
+The Codex installation check needs a CLI with `codex plugin`. It uses a temporary `CODEX_HOME` and skips only this check when the CLI is missing. The other checks exercise the stdio server and hook directly. Verify the actual chat surface separately.
+
+Both packages ship a self-contained copy of the same card UI. Rebuild both from the Antigravity source after editing `ui/src/main.ts` or styles in `ui/build.py`:
 
 ```bash
 cd harnesses/antigravity/ui/src

@@ -22,17 +22,18 @@ Click to send immediately · Copy to tweak · Zero extra API cost · Auto-dismis
 
 ---
 
-Unlike single-line inline composer predictions, **Agent Next Steps** renders **1–2 structured, actionable option cards** right at the bottom of each reply — ideal for choosing between two proposed approaches, confirming a commit/deploy, or kicking off the next verification step.
+Agent Next Steps uses the current conversation to suggest one or two follow-ups. The demo shows Antigravity. Codex controls placement, sending and clipboard access. Terminals can use text suggestions.
 
 ## Supported Harnesses
 
 | Harness | Status | Adapter Directory |
 | --- | --- | --- |
 | **Google Antigravity** | Available (`v1.1.0`) | [`harnesses/antigravity`](./harnesses/antigravity) |
-| **OpenAI Codex** | Planned | Contributions welcome |
+| **Pi Roam** | Available (`v0.1.0`, native plugin) | [`harnesses/pi-roam`](./harnesses/pi-roam) |
+| **OpenAI Codex** | Local plugin, experimental cards | [`harnesses/codex`](./harnesses/codex) |
 | **Claude Code** | Planned | Contributions welcome |
 
-## Key Features
+## Features in full card mode
 
 - **Structured multi-option cards**: Present 1–2 concrete next steps or plans to pick with a single click instead of retyping confirmation messages.
 - **One-click send or copy**: Click a card to send it directly as your next message; click the copy icon on the right to edit before sending.
@@ -42,6 +43,49 @@ Unlike single-line inline composer predictions, **Agent Next Steps** renders **1
   - Sending a custom reply in the same conversation automatically expires the previous turn's cards via lifecycle hooks.
   - Strictly isolated per conversation — activity in one session never dismisses cards in another.
 - **Theme-aware & zero runtime dependencies**: Adapts to light and dark themes automatically; backend uses Python 3 standard library only with a pre-built UI bundle.
+
+## Quick Start · Pi Roam
+
+A native TypeScript Pi Roam plugin (`lshaofan.next-steps`, Pi Roam `^1.10.0`) with zero external Python/MCP process and zero polling:
+
+- Renders 1–2 compact suggestion chips **above the composer** (between the reply and the input box).
+- **Click the chip body** to send immediately and dismiss; **click the right-side pencil icon** to insert the prompt into the composer for editing without sending; **click `×`** to dismiss.
+- Persists per conversation via Durable (`scope: "conversation"`), syncs live over Chord, ends the turn immediately on `suggest_next_steps` (`control: { terminate: true }`), and automatically expires stale chips when you send any manual reply (`beforeRequest` hook).
+
+```bash
+./install.sh pi-roam
+# or symlink so git pull updates the plugin directly:
+./install.sh pi-roam --link
+```
+
+Then open **Pi Roam → Plugins** and click **Apply** (or run `pi-roam apply`). You can also install directly from **Plugins → Add plugin** by pointing to `harnesses/pi-roam`.
+
+To uninstall, turn off or remove `lshaofan.next-steps` in **Plugins** (or remove `~/.config/pi/plugins/next-steps` and click **Apply**).
+
+## Quick start · OpenAI Codex
+
+On macOS or Linux, use a Codex CLI with `codex plugin` and Python 3.9+ with sqlite3. From the repository root run
+
+```bash
+./install.sh codex
+```
+
+1. Review the Next Steps `UserPromptSubmit` hook in **Settings → Hooks** or CLI `/hooks`. Trust it and start a new conversation. Changes to the script may require a new review.
+2. Try “Review this working tree without editing files. Use suggest_next_steps to offer two follow-ups.”
+3. MCP Apps hosts can render the cards and may require confirmation to send. Cards switch to copying when sending is unavailable and fall back to non-interactive text if the host cannot verify their status. If the client does not advertise UI support, the tool asks the model to include numbered replies in the final answer. Some clients may display both.
+
+In every conversation with the hook enabled and trusted, the hook instructs the agent to deliver the full answer in a visible commentary message before calling `suggest_next_steps` as the last tool. In `cards` mode the agent should stop immediately. In `text` mode or when the tool is unavailable, it should append only the numbered suggestions. The plugin cannot enforce message order or control client placement.
+
+CLI 0.180.0 lists `enable_mcp_apps` as under development. Check `codex features list` for your version. Installation leaves experimental flags and hook trust unchanged. To opt in globally, run `codex features enable enable_mcp_apps`. To revert, use `codex features disable enable_mcp_apps`.
+
+The hook and server store only thread, turn and batch IDs, status and time in `cards.sqlite3` and per-thread `.turn` files in `$CODEX_HOME/agent-next-steps/` (under `~/.codex` by default). New input invalidates prior cards in that thread. A missing thread or turn ID or no initial hook gives text suggestions. Generating a suggestion never authorizes a commit, push or deployment.
+
+Codex caches the package. After a pull, rerun `./install.sh codex` without `--link` or `--force`. Uninstall with these commands. The local state file remains.
+
+```bash
+codex plugin remove next-steps@agent-next-steps
+codex plugin marketplace remove agent-next-steps
+```
 
 ## Quick Start: Google Antigravity
 
@@ -74,7 +118,7 @@ Copy-Item -Recurse -Force ".\agent-next-steps\harnesses\antigravity" "$env:USERP
 
 Antigravity discovers `~/.gemini/config/plugins/next-steps/` automatically. No restart or build step is needed — the cards activate on your **next conversation turn**. You can toggle or remove the plugin anytime under **Plugins → Next Steps**.
 
-## How It Works
+## How Antigravity Works
 
 ```text
 Agent writes final reply
@@ -96,6 +140,8 @@ User acts:
 ```text
 agent-next-steps/
 ├── harnesses/
+│   ├── codex/               # Codex MCP + UserPromptSubmit
+│   ├── pi-roam/             # Native Pi Roam plugin (worker + web + Durable state)
 │   └── antigravity/         # Ready-to-use Antigravity MCP App + Hook plugin
 │       ├── plugin.json
 │       ├── mcp_config.json  # Registers suggest_next_steps (eager: true)
@@ -107,12 +153,14 @@ agent-next-steps/
 ├── docs/assets/             # English & Chinese demo GIFs
 ├── install.sh               # Installer for macOS / Linux
 ├── tests/
+│   ├── test_codex.py
+│   ├── test_pi_roam.py      # Pi Roam manifest, wiring & install.sh tests
 │   └── test_antigravity.py  # End-to-end MCP & hook lifecycle tests
 ├── CONTRIBUTING.md
 └── LICENSE
 ```
 
-## Updating & Uninstalling
+## Updating & Uninstalling Antigravity
 
 **Update:**
 
@@ -132,13 +180,16 @@ rm -rf ~/.gemini/config/plugins/next-steps
 
 ## Development & Contributing
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md) for adding new harness adapters (Codex, Claude Code, OpenCode, etc.), running tests, and rebuilding the UI bundle.
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for adding new harness adapters (Claude Code, OpenCode, etc.), running tests, and rebuilding the UI bundle.
 
 ```bash
 python3 tests/test_antigravity.py
+python3 tests/test_codex.py
+python3 tests/test_pi_roam.py
+node --test harnesses/pi-roam/test/normalize.test.ts
 ```
 
-## Troubleshooting
+## Antigravity Troubleshooting
 
 - **Older long conversations keep outputting plain-text suggestions**: Long sessions carry few-shot inertia from earlier turns. Tell the agent once (*"Always use `suggest_next_steps` for bottom cards instead of plain text"*) or run `/compact`.
 - **Cards appear above the reply text**: Keep the call order in `rules/AGENTS.md` — write the full final reply first, then invoke `suggest_next_steps` last.

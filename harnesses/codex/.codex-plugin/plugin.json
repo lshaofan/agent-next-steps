@@ -1,0 +1,15 @@
+{
+  "name": "next-steps",
+  "version": "0.1.0",
+  "description": "Offer one or two follow-up prompts as interactive cards or text in Codex.",
+  "license": "MIT",
+  "homepage": "https://github.com/lshaofan/agent-next-steps",
+  "mcpServers": "./.mcp.json",
+  "hooks": "./hooks/hooks.json",
+  "interface": {
+    "displayName": "Next Steps",
+    "shortDescription": "Choose or copy a suggested follow-up",
+    "category": "Developer Tools",
+    "defaultPrompt": ["Suggest two next steps for this conversation."]
+  }
+}

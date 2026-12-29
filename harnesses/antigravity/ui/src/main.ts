@@ -21,6 +21,8 @@ let errorMessages: Record<number, string> = {};
 let isBusy = false;
 let isDismissed = false;
 let canSendMessage = true;
+let verifyBeforeSend = false;
+let needsTextFallback = false;
 let canCallServerTools = false;
 let pollTimer: number | null = null;
 let checkInFlight = false;
@@ -88,6 +90,23 @@ function collapseNow(animate = false) {
   }
 }
 
+function handleUnverifiedBatch() {
+  if (!needsTextFallback) {
+    collapseNow(false);
+    return;
+  }
+  isDismissed = true;
+  stopPolling();
+  const list = document.createElement("ol");
+  list.className = "text-fallback";
+  items.forEach(({ prompt }) => {
+    const line = document.createElement("li");
+    line.textContent = prompt;
+    list.appendChild(line);
+  });
+  root.replaceChildren(list);
+}
+
 async function queryBatchStatus(id: string): Promise<BatchStatus | null> {
   if (!id || !canCallServerTools) return null;
   try {
@@ -138,7 +157,9 @@ async function checkAlive() {
   checkInFlight = true;
   try {
     const status = await queryBatchStatus(batchId);
-    if (status && status !== "active") {
+    if (!status && verifyBeforeSend) {
+      handleUnverifiedBatch();
+    } else if (status && status !== "active") {
       collapseNow(true);
     }
   } finally {
@@ -226,9 +247,10 @@ async function handleSend(index: number) {
 
   if (batchId && canCallServerTools) {
     const latest = await queryBatchStatus(batchId);
-    if (latest && latest !== "active") {
+    if ((verifyBeforeSend || latest) && latest !== "active") {
       isBusy = false;
-      collapseNow(true);
+      if (latest) collapseNow(true);
+      else handleUnverifiedBatch();
       return;
     }
   }
@@ -270,6 +292,10 @@ async function handleCopy(index: number) {
         render();
       }
     }, 1500);
+  } else {
+    states[index] = "error";
+    errorMessages[index] = t("复制失败", "Copy failed");
+    render();
   }
 }
 
@@ -300,7 +326,7 @@ function render() {
 
     const iconWrap = document.createElement("span");
     iconWrap.className = "chip-icon";
-    iconWrap.appendChild(createArrowIcon());
+    iconWrap.appendChild(canSendMessage ? createArrowIcon() : createCopyIcon());
     mainBtn.appendChild(iconWrap);
 
     if (item.tag) {
@@ -377,18 +403,23 @@ async function processToolResult(result: unknown) {
   }
 
   batchId = incomingBatchId;
-
-  if (canCallServerTools) {
-    const status = await queryBatchStatus(batchId);
-    if (status && status !== "active") {
-      collapseNow(false);
-      return;
-    }
+  verifyBeforeSend = sc?.verifyBeforeSend === true;
+  needsTextFallback = sc?.mode === "cards";
+  canSendMessage = Boolean(app.getHostCapabilities()?.message);
+  const status = await queryBatchStatus(incomingBatchId);
+  if (batchId !== incomingBatchId) return;
+  if (status && status !== "active") {
+    collapseNow(false);
+    return;
   }
 
   isDismissed = false;
   isBusy = false;
   items = parsedItems;
+  if (verifyBeforeSend && !status) {
+    handleUnverifiedBatch();
+    return;
+  }
   states = {};
   errorMessages = {};
   render();
@@ -423,7 +454,6 @@ async function init() {
     connected = true;
     applyTheme(app.getHostContext());
     const caps = app.getHostCapabilities();
-    canSendMessage = Boolean(caps?.message);
     canCallServerTools = Boolean(caps?.serverTools);
     if (pendingResult !== null) {
       const r = pendingResult;

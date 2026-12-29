@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build ui/src/main.ts into a single self-contained ui/app.html for Antigravity MCP Apps."""
+"""Build ui/src/main.ts into a single self-contained ui/app.html for both MCP Apps."""
 
 import shutil
 import subprocess
@@ -66,6 +66,13 @@ HTML_TEMPLATE = """<!doctype html>
 
     #app:empty {
       padding: 0;
+    }
+
+    .text-fallback {
+      padding-inline-start: 1.6em;
+      font-size: 13px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
     }
 
     .chip-list {
@@ -171,7 +178,8 @@ HTML_TEMPLATE = """<!doctype html>
       flex: 0 0 auto;
       font-size: 11px;
       color: var(--ns-muted);
-      white-space: nowrap;
+      max-width: 40%;
+      overflow-wrap: anywhere;
       margin-left: 4px;
     }
 
@@ -200,6 +208,11 @@ HTML_TEMPLATE = """<!doctype html>
     .chip-copy.copied {
       opacity: 1;
       border-left-color: var(--ns-border);
+    }
+
+    .chip-copy:focus-visible {
+      outline: 2px solid var(--ns-accent);
+      outline-offset: -2px;
     }
 
     .chip-copy:hover {
@@ -264,6 +277,9 @@ def main() -> None:
     bundle_js()
     js_code = OUT_JS.read_text(encoding="utf-8").replace("</script>", "<\\/script>")
     OUT_HTML.write_text(HTML_TEMPLATE.replace("__INLINE_JS__", js_code), encoding="utf-8")
+    codex_ui = UI_DIR.parents[1] / "codex" / "ui"
+    if codex_ui.is_dir():
+        shutil.copyfile(OUT_HTML, codex_ui / "app.html")
     OUT_JS.unlink(missing_ok=True)
     print(f"Built {OUT_HTML} ({OUT_HTML.stat().st_size} bytes)")
 

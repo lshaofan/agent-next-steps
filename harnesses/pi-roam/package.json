@@ -1,0 +1,13 @@
+{
+	"name": "@lshaofan/pi-roam-next-steps",
+	"version": "0.1.0",
+	"description": "Interactive next-step suggestion chips below the Pi Roam composer: click to send, or insert into the composer to edit.",
+	"type": "module",
+	"license": "MIT",
+	"exports": {
+		"./contract": "./contract.ts"
+	},
+	"peerDependencies": {
+		"@earendil-works/pi-roam": "^1.10.0"
+	}
+}

@@ -1,0 +1,12 @@
+{
+  "name": "agent-next-steps",
+  "interface": { "displayName": "Agent Next Steps" },
+  "plugins": [
+    {
+      "name": "next-steps",
+      "source": { "source": "local", "path": "./harnesses/codex" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Developer Tools"
+    }
+  ]
+}
