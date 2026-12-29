@@ -29,9 +29,6 @@ jobs:
               'harnesses/antigravity/mcp_config.json',
               'harnesses/antigravity/hooks.json',
               'harnesses/antigravity/ui/src/package.json',
-              'harnesses/pi-roam/plugin.json',
-              'harnesses/pi-roam/package.json',
-              'harnesses/pi-roam/tsconfig.json',
           ]:
               json.loads(pathlib.Path(f).read_text(encoding='utf-8'))
               print('Valid JSON:', f)
@@ -49,11 +46,6 @@ jobs:
           codex --version
           python3 tests/test_codex.py
 
-      - name: Run Pi Roam harness tests
-        run: |
-          python3 tests/test_pi_roam.py
-          node --test harnesses/pi-roam/test/normalize.test.ts
-
       - name: Verify install.sh (copy & symlink modes)
         run: |
           TMP_DIR=$(mktemp -d)
@@ -62,11 +54,4 @@ jobs:
           test -f "$TMP_DIR/next-steps/ui/app.html"
           ANTIGRAVITY_PLUGINS_DIR="$TMP_DIR" ./install.sh antigravity --link --force
           test -L "$TMP_DIR/next-steps"
-          PI_TMP_DIR=$(mktemp -d)
-          PI_ROAM_PLUGINS_DIR="$PI_TMP_DIR" ./install.sh pi-roam
-          test -f "$PI_TMP_DIR/next-steps/plugin.json"
-          test -f "$PI_TMP_DIR/next-steps/worker.ts"
-          test -f "$PI_TMP_DIR/next-steps/web.tsx"
-          PI_ROAM_PLUGINS_DIR="$PI_TMP_DIR" ./install.sh pi-roam --link --force
-          test -L "$PI_TMP_DIR/next-steps"
-          rm -rf "$TMP_DIR" "$PI_TMP_DIR"
+          rm -rf "$TMP_DIR"

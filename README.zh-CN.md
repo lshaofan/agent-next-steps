@@ -29,8 +29,8 @@ Agent Next Steps 让当前对话里的 Agent 提出 1–2 个可执行的下一�
 | Harness | 当前状态 | 适配目录 |
 | --- | --- | --- |
 | **Google Antigravity** | 已发布（`v1.1.0`） | [`harnesses/antigravity`](./harnesses/antigravity) |
-| **Pi Roam** | 已发布（`v0.1.0`，原生插件） | [`harnesses/pi-roam`](./harnesses/pi-roam) |
 | **OpenAI Codex** | 本地插件，卡片支持为实验性 | [`harnesses/codex`](./harnesses/codex) |
+| **Pi Roam** | 已迁至 [`lshaofan/pi-roam-plugins`](https://github.com/lshaofan/pi-roam-plugins) 独立维护 | [`plugins/next-steps`](https://github.com/lshaofan/pi-roam-plugins/tree/main/plugins/next-steps) |
 | **Claude Code** | 规划中 | 欢迎 PR 共建 |
 
 ## 完整卡片模式的特性
@@ -46,21 +46,13 @@ Agent Next Steps 让当前对话里的 Agent 提出 1–2 个可执行的下一�
 
 ## 快速开始 · Pi Roam
 
-原生 TypeScript Pi Roam 插件（`lshaofan.next-steps`，适配 Pi Roam `^1.10.0`），无需外部 Python/MCP 进程，也无需前端轮询：
+原生 Pi Roam 插件（`lshaofan.next-steps`）现已迁至独立的 Pi Roam 插件合集仓 [`lshaofan/pi-roam-plugins`](https://github.com/lshaofan/pi-roam-plugins) 统一维护。
 
-- 在**输入框正上方**（回复正文与输入框之间）渲染 1–2 张紧凑卡片。
-- **点卡片主体**直接发送并收起；**点右侧铅笔图标**把提示词填入输入框编辑、不发送；**点右上角 `×`** 关闭建议。
-- 使用 Durable 按会话持久化（`scope: "conversation"`）并通过 Chord 实时推送；调用 `suggest_next_steps` 后直接结束当前轮（`control: { terminate: true }`），手动发新消息时由 `beforeRequest` 钩子自动使旧卡片失效。
+在 **Pi Roam → Plugins → Add plugin** 中直接填写 `git:github.com/lshaofan/pi-roam-plugins` 即可一键安装，或在终端执行：
 
 ```bash
-./install.sh pi-roam
-# 如希望用软链安装（后续 git pull 自动同步）：
-./install.sh pi-roam --link
+pi-roam plugin install git:github.com/lshaofan/pi-roam-plugins
 ```
-
-安装后在 **Pi Roam → Plugins** 页面点击 **Apply**（或运行 `pi-roam apply`）即可生效；也可以直接在 **Plugins → Add plugin** 中填写 `harnesses/pi-roam` 本地目录。
-
-卸载时在 **Plugins** 页面关闭或移除 `lshaofan.next-steps`（或删除 `~/.config/pi/plugins/next-steps` 后点击 **Apply**）。
 
 ## 快速开始 · OpenAI Codex
 
@@ -141,7 +133,6 @@ Agent 输出完整文字回复
 agent-next-steps/
 ├── harnesses/
 │   ├── codex/               # Codex MCP + UserPromptSubmit
-│   ├── pi-roam/             # 原生 Pi Roam 插件（worker + web + Durable 状态）
 │   └── antigravity/         # 开箱即用的 Antigravity MCP App + Hook 插件
 │       ├── plugin.json
 │       ├── mcp_config.json  # 注册 suggest_next_steps（eager: true 一级直出）
@@ -154,7 +145,6 @@ agent-next-steps/
 ├── install.sh               # macOS / Linux 一键安装脚本
 ├── tests/
 │   ├── test_codex.py
-│   ├── test_pi_roam.py      # Pi Roam 清单、接线与 install.sh 测试
 │   └── test_antigravity.py  # 端到端 MCP 协议与生命周期 Hook 测试
 ├── CONTRIBUTING.md
 └── LICENSE
@@ -185,8 +175,6 @@ rm -rf ~/.gemini/config/plugins/next-steps
 ```bash
 python3 tests/test_antigravity.py
 python3 tests/test_codex.py
-python3 tests/test_pi_roam.py
-node --test harnesses/pi-roam/test/normalize.test.ts
 ```
 
 ## Antigravity 常见问题

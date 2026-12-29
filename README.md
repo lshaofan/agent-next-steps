@@ -29,8 +29,8 @@ Agent Next Steps uses the current conversation to suggest one or two follow-ups.
 | Harness | Status | Adapter Directory |
 | --- | --- | --- |
 | **Google Antigravity** | Available (`v1.1.0`) | [`harnesses/antigravity`](./harnesses/antigravity) |
-| **Pi Roam** | Available (`v0.1.0`, native plugin) | [`harnesses/pi-roam`](./harnesses/pi-roam) |
 | **OpenAI Codex** | Local plugin, experimental cards | [`harnesses/codex`](./harnesses/codex) |
+| **Pi Roam** | Maintained in [`lshaofan/pi-roam-plugins`](https://github.com/lshaofan/pi-roam-plugins) | [`plugins/next-steps`](https://github.com/lshaofan/pi-roam-plugins/tree/main/plugins/next-steps) |
 | **Claude Code** | Planned | Contributions welcome |
 
 ## Features in full card mode
@@ -46,21 +46,13 @@ Agent Next Steps uses the current conversation to suggest one or two follow-ups.
 
 ## Quick Start · Pi Roam
 
-A native TypeScript Pi Roam plugin (`lshaofan.next-steps`, Pi Roam `^1.10.0`) with zero external Python/MCP process and zero polling:
+The native Pi Roam plugin (`lshaofan.next-steps`) is now maintained in the dedicated Pi Roam plugin repository [`lshaofan/pi-roam-plugins`](https://github.com/lshaofan/pi-roam-plugins).
 
-- Renders 1–2 compact suggestion chips **above the composer** (between the reply and the input box).
-- **Click the chip body** to send immediately and dismiss; **click the right-side pencil icon** to insert the prompt into the composer for editing without sending; **click `×`** to dismiss.
-- Persists per conversation via Durable (`scope: "conversation"`), syncs live over Chord, ends the turn immediately on `suggest_next_steps` (`control: { terminate: true }`), and automatically expires stale chips when you send any manual reply (`beforeRequest` hook).
+Install directly in **Pi Roam → Plugins → Add plugin** using `git:github.com/lshaofan/pi-roam-plugins`, or run:
 
 ```bash
-./install.sh pi-roam
-# or symlink so git pull updates the plugin directly:
-./install.sh pi-roam --link
+pi-roam plugin install git:github.com/lshaofan/pi-roam-plugins
 ```
-
-Then open **Pi Roam → Plugins** and click **Apply** (or run `pi-roam apply`). You can also install directly from **Plugins → Add plugin** by pointing to `harnesses/pi-roam`.
-
-To uninstall, turn off or remove `lshaofan.next-steps` in **Plugins** (or remove `~/.config/pi/plugins/next-steps` and click **Apply**).
 
 ## Quick start · OpenAI Codex
 
@@ -141,7 +133,6 @@ User acts:
 agent-next-steps/
 ├── harnesses/
 │   ├── codex/               # Codex MCP + UserPromptSubmit
-│   ├── pi-roam/             # Native Pi Roam plugin (worker + web + Durable state)
 │   └── antigravity/         # Ready-to-use Antigravity MCP App + Hook plugin
 │       ├── plugin.json
 │       ├── mcp_config.json  # Registers suggest_next_steps (eager: true)
@@ -154,7 +145,6 @@ agent-next-steps/
 ├── install.sh               # Installer for macOS / Linux
 ├── tests/
 │   ├── test_codex.py
-│   ├── test_pi_roam.py      # Pi Roam manifest, wiring & install.sh tests
 │   └── test_antigravity.py  # End-to-end MCP & hook lifecycle tests
 ├── CONTRIBUTING.md
 └── LICENSE
@@ -185,8 +175,6 @@ See [CONTRIBUTING.md](./CONTRIBUTING.md) for adding new harness adapters (Claude
 ```bash
 python3 tests/test_antigravity.py
 python3 tests/test_codex.py
-python3 tests/test_pi_roam.py
-node --test harnesses/pi-roam/test/normalize.test.ts
 ```
 
 ## Antigravity Troubleshooting

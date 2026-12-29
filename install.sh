@@ -14,18 +14,17 @@ Usage: ./install.sh [harness] [--link] [--force]
 Harnesses:
   antigravity   Install the Google Antigravity plugin (default)
   codex         Install or refresh the local Codex plugin via the Codex CLI
-  pi-roam       Install the native Pi Roam plugin into ~/.config/pi/plugins/next-steps
 
 Options:
-  --link        Antigravity & Pi Roam. Symlink instead of copying (recommended for git pull updates)
-  --force       Antigravity & Pi Roam. Overwrite an existing installation
+  --link        Antigravity only. Symlink instead of copying (recommended for git pull updates)
+  --force       Antigravity only. Overwrite an existing installation
   -h, --help    Show this help message
 EOF
 }
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    antigravity|codex|pi-roam)
+    antigravity|codex)
       if [[ -n "${HARNESS_SET:-}" ]]; then
         echo "Specify only one harness." >&2
         exit 1
@@ -75,12 +74,6 @@ case "$TARGET_HARNESS" in
     PLUGINS_DIR="${ANTIGRAVITY_PLUGINS_DIR:-$HOME/.gemini/config/plugins}"
     DEST_DIR="$PLUGINS_DIR/next-steps"
     DONE_MESSAGE="Done. Antigravity picks up the plugin automatically on your next conversation turn."
-    ;;
-  pi-roam)
-    SRC_DIR="$SCRIPT_DIR/harnesses/pi-roam"
-    PLUGINS_DIR="${PI_ROAM_PLUGINS_DIR:-$HOME/.config/pi/plugins}"
-    DEST_DIR="$PLUGINS_DIR/next-steps"
-    DONE_MESSAGE="Done. Open Pi Roam > Plugins and click Apply (or run 'pi-roam apply') to load Next Steps."
     ;;
   *)
     echo "Harness '$TARGET_HARNESS' is not implemented yet." >&2
